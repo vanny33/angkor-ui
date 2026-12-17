@@ -1,0 +1,10 @@
+{
+  "routes": [
+    {
+      "src": "^/(wp-admin|wp-login\\.php|\\.env|\\.git(/.*)?|phpmyadmin|xmlrpc\\.php)(/.*)?$",
+      "mitigate": {
+        "action": "deny"
+      }
+    }
+  ]
+}
