@@ -122,7 +122,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             type="button"
             onClick={() => setShowPassword(!showPassword)}
             disabled={disabled}
-            className="absolute right-3 flex items-center text-muted-foreground hover:text-foreground cursor-pointer focus:outline-none"
+            className="absolute right-3 flex items-center rounded-sm p-0.5 text-muted-foreground hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label={showPassword ? "Hide password" : "Show password"}
           >
             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -145,7 +145,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             id={labelId}
             htmlFor={inputId}
             className={cn(
-              "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 select-none",
+              "text-sm font-medium leading-snug peer-disabled:cursor-not-allowed peer-disabled:opacity-70 select-none",
               hasError && "text-destructive"
             )}
           >

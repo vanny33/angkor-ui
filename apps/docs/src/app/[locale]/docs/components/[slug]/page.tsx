@@ -11,18 +11,7 @@ interface ComponentPageProps {
 }
 
 export function generateStaticParams() {
-  const slugs = [
-    "button",
-    "input",
-    "select",
-    "dialog",
-    "toast",
-    "data-table",
-    "date-picker",
-    "checkbox",
-    "tabs",
-    "radio-group"
-  ];
+  const slugs = Object.keys(componentsData);
   const locales = ["en", "km"];
   return locales.flatMap((locale) => slugs.map((slug) => ({ locale, slug })));
 }

@@ -40,7 +40,7 @@ export type { ToastItem, ToastVariant } from "./hooks/use-toast";
 export { DataTable } from "./components/data-table";
 export type { DataTableProps } from "./components/data-table";
 
-export { KhmerDatePicker } from "./components/date-picker";
+export { KhmerDatePicker, toKhmerNumerals } from "./components/date-picker";
 export type { KhmerDatePickerProps } from "./components/date-picker";
 
 export { Checkbox } from "./components/checkbox";
@@ -51,3 +51,22 @@ export type { TabsProps, TabsTriggerProps } from "./components/tabs";
 
 export { RadioGroup, RadioGroupItem } from "./components/radio-group";
 export type { RadioGroupProps, RadioGroupOption } from "./components/radio-group";
+
+export { Switch } from "./components/switch";
+export type { SwitchProps } from "./components/switch";
+
+export { Badge, badgeVariants } from "./components/badge";
+export type { BadgeProps } from "./components/badge";
+
+export { Alert, alertVariants } from "./components/alert";
+export type { AlertProps } from "./components/alert";
+
+// Export installable full-page templates
+export { LoginTemplate } from "./components/login-template";
+export type { LoginTemplateProps } from "./components/login-template";
+
+export { RegisterTemplate } from "./components/register-template";
+export type { RegisterTemplateProps, RegisterFormData } from "./components/register-template";
+
+export { DashboardTemplate } from "./components/dashboard-template";
+export type { DashboardTemplateProps } from "./components/dashboard-template";

@@ -20,7 +20,7 @@ export function CodeBlock({ code }: CodeBlockProps) {
   return (
     <div className="relative group rounded-lg border border-border bg-muted p-4 font-mono text-sm overflow-hidden select-text">
       <pre className="overflow-x-auto whitespace-pre pr-12 scrollbar-none max-h-[300px]">
-        <code className="text-xs text-foreground/90">{code}</code>
+        <code className="text-xs leading-relaxed text-foreground/90">{code}</code>
       </pre>
 
       <div className="absolute right-3 top-3 opacity-80 group-hover:opacity-100 transition-opacity">

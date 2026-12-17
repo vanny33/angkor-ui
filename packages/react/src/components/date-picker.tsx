@@ -65,7 +65,7 @@ export const KhmerDatePicker = React.forwardRef<HTMLButtonElement, KhmerDatePick
       minDate,
       maxDate,
       disabledDates,
-      useKhmerNumerals = true,
+      useKhmerNumerals,
       locale = "km",
       isoOutput = false,
       animated = true,
@@ -137,20 +137,29 @@ export const KhmerDatePicker = React.forwardRef<HTMLButtonElement, KhmerDatePick
       setIsOpen(false);
     };
 
+    const showKhmerNumerals = useKhmerNumerals ?? locale === "km";
+
     // Date formatting for button display
     const formattedDisplay = React.useMemo(() => {
       if (mode === "single") {
         if (!activeSingle || !isValid(activeSingle)) return "";
+        if (locale === "km") {
+          const day = String(activeSingle.getDate()).padStart(2, "0");
+          const month = KHMER_MONTHS[activeSingle.getMonth()];
+          const year = activeSingle.getFullYear();
+          const str = `${day} ${month} ${year}`;
+          return showKhmerNumerals ? toKhmerNumerals(str) : str;
+        }
         const formatted = format(activeSingle, "dd-MM-yyyy");
-        return locale === "km" && useKhmerNumerals ? toKhmerNumerals(formatted) : formatted;
+        return showKhmerNumerals ? toKhmerNumerals(formatted) : formatted;
       } else {
         if (!activeRange?.from) return "";
         const fromFormatted = format(activeRange.from, "dd-MM-yyyy");
         const toFormatted = activeRange.to ? format(activeRange.to, "dd-MM-yyyy") : "...";
         const displayStr = `${fromFormatted} - ${toFormatted}`;
-        return locale === "km" && useKhmerNumerals ? toKhmerNumerals(displayStr) : displayStr;
+        return showKhmerNumerals ? toKhmerNumerals(displayStr) : displayStr;
       }
-    }, [mode, activeSingle, activeRange, locale, useKhmerNumerals]);
+    }, [mode, activeSingle, activeRange, locale, showKhmerNumerals]);
 
     // Localized button & calendar labels
     const defaultPlaceholder =
@@ -169,23 +178,29 @@ export const KhmerDatePicker = React.forwardRef<HTMLButtonElement, KhmerDatePick
     };
 
     // Custom Khmer calendar rendering formatters
-    const khmerLocaleFormatters = {
-      formatCaption: (date: Date) => {
-        const monthIndex = date.getMonth();
-        const year = date.getFullYear();
-        const monthName = KHMER_MONTHS[monthIndex];
-        const yearDisplay = useKhmerNumerals ? toKhmerNumerals(year) : year;
-        return `${monthName} ${yearDisplay}`;
-      },
-      formatDay: (date: Date) => {
-        const day = date.getDate();
-        return useKhmerNumerals ? toKhmerNumerals(day) : String(day);
-      },
-      formatWeekdayName: (date: Date) => {
-        const dayIndex = date.getDay();
-        return KHMER_WEEKDAYS_SHORT[dayIndex];
-      },
-    };
+    const calendarFormatters = React.useMemo(() => {
+      if (locale === "km") {
+        return {
+          formatCaption: (date: Date) => {
+            const monthName = KHMER_MONTHS[date.getMonth()];
+            const year = date.getFullYear();
+            const yearDisplay = showKhmerNumerals ? toKhmerNumerals(year) : year;
+            return `${monthName} ${yearDisplay}`;
+          },
+          formatDay: (date: Date) => {
+            const day = date.getDate();
+            return showKhmerNumerals ? toKhmerNumerals(day) : String(day);
+          },
+          formatWeekdayName: (date: Date) => KHMER_WEEKDAYS_SHORT[date.getDay()],
+        };
+      }
+      if (showKhmerNumerals) {
+        return {
+          formatDay: (date: Date) => toKhmerNumerals(date.getDate()),
+        };
+      }
+      return undefined;
+    }, [locale, showKhmerNumerals]);
 
     const hasError = !!error;
     const hasHelper = !!helperText;
@@ -197,7 +212,7 @@ export const KhmerDatePicker = React.forwardRef<HTMLButtonElement, KhmerDatePick
           <label
             htmlFor={pickerId}
             className={cn(
-              "text-sm font-medium leading-none select-none",
+              "text-sm font-medium leading-snug select-none",
               hasError && "text-destructive"
             )}
           >
@@ -207,44 +222,46 @@ export const KhmerDatePicker = React.forwardRef<HTMLButtonElement, KhmerDatePick
         )}
 
         <Popover.Root open={isOpen} onOpenChange={setIsOpen}>
-          <Popover.Trigger asChild>
-            <button
-              ref={ref}
-              id={pickerId}
-              disabled={disabled}
-              aria-invalid={hasError}
-              aria-describedby={hasError ? errorId : hasHelper ? helperId : undefined}
-              className={cn(
-                "flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 text-left cursor-pointer",
-                hasError && "border-destructive focus:ring-destructive",
-                className
-              )}
-            >
-              <span className={cn("block truncate", !formattedDisplay && "text-muted-foreground")}>
-                {formattedDisplay || defaultPlaceholder}
-              </span>
-
-              <span className="flex items-center gap-1.5 ml-2 text-muted-foreground shrink-0">
-                {formattedDisplay && !disabled && (
-                  <button
-                    type="button"
-                    onClick={handleClear}
-                    className="hover:text-foreground focus:outline-none rounded-sm"
-                    aria-label="Clear date"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
+          <div className="relative flex items-center">
+            <Popover.Trigger asChild>
+              <button
+                ref={ref}
+                type="button"
+                id={pickerId}
+                disabled={disabled}
+                aria-invalid={hasError}
+                aria-describedby={hasError ? errorId : hasHelper ? helperId : undefined}
+                className={cn(
+                  "flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 text-left cursor-pointer transition-colors",
+                  hasError && "border-destructive focus-visible:ring-destructive",
+                  className
                 )}
-                <CalendarIcon className="h-4 w-4" />
-              </span>
-            </button>
-          </Popover.Trigger>
+              >
+                <span className={cn("block truncate leading-snug", formattedDisplay && !disabled && "pr-7", !formattedDisplay && "text-muted-foreground")}>
+                  {formattedDisplay || defaultPlaceholder}
+                </span>
+
+                <CalendarIcon className="ml-2 h-4 w-4 shrink-0 text-muted-foreground" />
+              </button>
+            </Popover.Trigger>
+
+            {formattedDisplay && !disabled && (
+              <button
+                type="button"
+                onClick={handleClear}
+                className="absolute right-8 flex h-6 w-6 items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                aria-label="Clear date"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
 
           <Popover.Portal>
             <Popover.Content
               align="start"
               sideOffset={4}
-              className="z-50 w-auto rounded-md border border-border bg-popover p-3 text-popover-foreground shadow-md outline-none max-w-[95vw]"
+              className="z-50 w-auto rounded-md border border-border bg-popover p-3 text-popover-foreground shadow-md outline-none max-w-[calc(100vw-1.5rem)] overflow-x-auto"
             >
               <AnimatePresence>
                 <motion.div
@@ -262,12 +279,12 @@ export const KhmerDatePicker = React.forwardRef<HTMLButtonElement, KhmerDatePick
                     toDate={maxDate}
                     disabled={disabledDates}
                     showOutsideDays
-                    captionLayout="dropdown-buttons"
-                    formatters={locale === "km" ? khmerLocaleFormatters : undefined}
+                    captionLayout="buttons"
+                    formatters={calendarFormatters}
                     classNames={{
                       months: "flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0",
                       month: "space-y-4",
-                      caption: "flex justify-between pt-1 relative items-center px-8",
+                      caption: "flex justify-center pt-1 relative items-center px-9",
                       caption_label: "text-sm font-semibold select-none",
                       caption_dropdowns: "flex justify-center gap-1 z-10",
                       dropdown: "rounded-md border border-input bg-popover px-2 py-1 text-xs outline-none focus:ring-2 focus:ring-ring cursor-pointer",

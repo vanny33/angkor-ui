@@ -9,5 +9,15 @@ body {
   color: hsl(var(--foreground));
   font-family: var(--font-sans);
   min-height: 100vh;
+  line-height: 1.65;
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.bg-dot-grid {
+  background-image: radial-gradient(hsl(var(--border)) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.dark .bg-dot-grid {
+  background-image: radial-gradient(hsl(var(--border) / 0.8) 1px, transparent 1px);
 }

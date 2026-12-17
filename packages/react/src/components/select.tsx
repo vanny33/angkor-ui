@@ -176,7 +176,7 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
           <label
             htmlFor={selectId}
             className={cn(
-              "text-sm font-medium leading-none select-none",
+              "text-sm font-medium leading-snug select-none",
               hasError && "text-destructive"
             )}
           >
@@ -186,47 +186,51 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
         )}
 
         <Popover.Root open={isOpen} onOpenChange={setIsOpen}>
-          <Popover.Trigger asChild>
-            <button
-              ref={ref}
-              id={selectId}
-              disabled={disabled}
-              onKeyDown={handleKeyDown}
-              aria-invalid={hasError}
-              aria-describedby={
-                hasError ? errorId : hasHelper ? helperId : undefined
-              }
-              className={cn(
-                "flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 text-left cursor-pointer",
-                hasError && "border-destructive focus:ring-destructive",
-                className
-              )}
-            >
-              <span className={cn("block truncate", !selectedOption && "text-muted-foreground")}>
-                {selectedOption ? selectedOption.label : defaultPlaceholder}
-              </span>
-
-              <span className="flex items-center gap-1.5 ml-2 text-muted-foreground shrink-0">
-                {clearable && activeValue && !disabled && (
-                  <button
-                    type="button"
-                    onClick={handleClear}
-                    className="hover:text-foreground focus:outline-none rounded-sm"
-                    aria-label="Clear selection"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
+          <div className="relative flex items-center">
+            <Popover.Trigger asChild>
+              <button
+                ref={ref}
+                type="button"
+                id={selectId}
+                role="combobox"
+                aria-expanded={isOpen}
+                disabled={disabled}
+                onKeyDown={handleKeyDown}
+                aria-invalid={hasError}
+                aria-describedby={
+                  hasError ? errorId : hasHelper ? helperId : undefined
+                }
+                className={cn(
+                  "flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 text-left cursor-pointer transition-colors",
+                  hasError && "border-destructive focus-visible:ring-destructive",
+                  className
                 )}
-                <ChevronDown className={cn("h-4 w-4 transition-transform", isOpen && "rotate-180")} />
-              </span>
-            </button>
-          </Popover.Trigger>
+              >
+                <span className={cn("block truncate leading-snug", clearable && activeValue && !disabled && "pr-7", !selectedOption && "text-muted-foreground")}>
+                  {selectedOption ? selectedOption.label : defaultPlaceholder}
+                </span>
+
+                <ChevronDown className={cn("ml-2 h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200", isOpen && "rotate-180")} />
+              </button>
+            </Popover.Trigger>
+
+            {clearable && activeValue && !disabled && (
+              <button
+                type="button"
+                onClick={handleClear}
+                className="absolute right-8 flex h-6 w-6 items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                aria-label="Clear selection"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
 
           <Popover.Portal>
             <Popover.Content
               align="start"
               sideOffset={4}
-              className="z-50 w-[var(--radix-popover-trigger-width)] min-w-[220px] rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md outline-none"
+              className="z-50 w-[var(--radix-popover-trigger-width)] min-w-[200px] max-w-[calc(100vw-2rem)] rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md outline-none"
             >
               <AnimatePresence>
                 <motion.div
@@ -251,7 +255,7 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
                   )}
 
                   {/* Options List */}
-                  <div className="overflow-y-auto py-1 flex-1">
+                  <div role="listbox" className="overflow-y-auto py-1 flex-1">
                     {filteredOptions.length === 0 ? (
                       <div className="py-6 text-center text-sm text-muted-foreground select-none">
                         {defaultEmptyMessage}
@@ -264,6 +268,8 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
                         return (
                           <button
                             key={option.value}
+                            role="option"
+                            aria-selected={isSelected}
                             disabled={option.disabled}
                             type="button"
                             onClick={() => handleSelect(option.value)}

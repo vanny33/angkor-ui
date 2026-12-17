@@ -86,7 +86,7 @@ const Checkbox = React.forwardRef<
         </CheckboxPrimitive.Root>
 
         {(label || description || error) && (
-          <div className="grid gap-1.5 leading-none select-none">
+          <div className="grid gap-1.5 leading-snug select-none min-w-0">
             {label && (
               <label
                 htmlFor={checkboxId}

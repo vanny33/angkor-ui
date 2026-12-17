@@ -1,0 +1,19 @@
+{
+  "name": "badge",
+  "description": {
+    "en": "Semantic status badge pills with optional live pulse indicator dot.",
+    "km": "ផ្លាកសញ្ញាស្ថានភាពពណ៌ចម្រុះ ជាមួយចំណុចសម្គាល់មានចលនាលោត។"
+  },
+  "dependencies": [
+    "class-variance-authority",
+    "clsx",
+    "tailwind-merge"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "name": "badge.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"../utils/cn\";\n\nconst badgeVariants = cva(\n  \"inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold leading-snug transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2\",\n  {\n    variants: {\n      variant: {\n        default: \"border-transparent bg-primary text-primary-foreground\",\n        secondary: \"border-transparent bg-secondary text-secondary-foreground\",\n        outline: \"border-border text-foreground bg-transparent\",\n        success: \"border-success/25 bg-success/15 text-success\",\n        warning: \"border-warning/30 bg-warning/15 text-amber-700 dark:text-amber-400\",\n        destructive: \"border-destructive/25 bg-destructive/15 text-destructive\",\n        info: \"border-info/25 bg-info/15 text-info\",\n      },\n    },\n    defaultVariants: {\n      variant: \"default\",\n    },\n  }\n);\n\nexport interface BadgeProps\n  extends React.HTMLAttributes<HTMLSpanElement>,\n    VariantProps<typeof badgeVariants> {\n  dot?: boolean;\n  pulse?: boolean;\n}\n\nconst dotColorMap: Record<NonNullable<BadgeProps[\"variant\"]>, string> = {\n  default: \"bg-primary-foreground\",\n  secondary: \"bg-secondary-foreground\",\n  outline: \"bg-foreground\",\n  success: \"bg-success\",\n  warning: \"bg-amber-500\",\n  destructive: \"bg-destructive\",\n  info: \"bg-info\",\n};\n\nconst Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(\n  ({ className, variant = \"default\", dot = false, pulse = false, children, ...props }, ref) => {\n    const dotColor = dotColorMap[variant || \"default\"];\n\n    return (\n      <span\n        ref={ref}\n        className={cn(badgeVariants({ variant }), className)}\n        {...props}\n      >\n        {dot && (\n          <span className=\"relative flex h-2 w-2 shrink-0\" aria-hidden=\"true\">\n            {pulse && (\n              <span\n                className={cn(\n                  \"absolute inline-flex h-full w-full animate-ping rounded-full opacity-75\",\n                  dotColor\n                )}\n              />\n            )}\n            <span className={cn(\"relative inline-flex h-2 w-2 rounded-full\", dotColor)} />\n          </span>\n        )}\n        {children}\n      </span>\n    );\n  }\n);\n\nBadge.displayName = \"Badge\";\n\nexport { Badge, badgeVariants };\n"
+    }
+  ]
+}

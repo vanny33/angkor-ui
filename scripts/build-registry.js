@@ -51,6 +51,30 @@ const componentMetadata = {
   "date-picker": {
     dependencies: ["clsx", "tailwind-merge", "motion", "lucide-react", "react-day-picker", "date-fns", "@radix-ui/react-popover"],
     registryDependencies: ["button"]
+  },
+  switch: {
+    dependencies: ["clsx", "tailwind-merge", "motion"],
+    registryDependencies: []
+  },
+  badge: {
+    dependencies: ["class-variance-authority", "clsx", "tailwind-merge"],
+    registryDependencies: []
+  },
+  alert: {
+    dependencies: ["class-variance-authority", "clsx", "tailwind-merge", "lucide-react"],
+    registryDependencies: []
+  },
+  "login-template": {
+    dependencies: ["clsx", "tailwind-merge", "lucide-react"],
+    registryDependencies: ["button", "input", "checkbox", "badge", "alert"]
+  },
+  "register-template": {
+    dependencies: ["clsx", "tailwind-merge", "lucide-react"],
+    registryDependencies: ["button", "input", "select", "checkbox", "badge", "alert"]
+  },
+  "dashboard-template": {
+    dependencies: ["clsx", "tailwind-merge", "lucide-react"],
+    registryDependencies: ["button", "input", "select", "badge", "alert", "switch", "data-table", "date-picker", "dialog", "toast"]
   }
 };
 
@@ -95,6 +119,30 @@ const componentDescriptions = {
   "date-picker": {
     en: "Khmer/English date picker wrapping React DayPicker and optional Khmer numerals.",
     km: "ប្រអប់ជ្រើសរើសកាលបរិច្ឆេទខ្មែរ/អង់គ្លេស ជាមួយលេខខ្មែរនិងប៊ូតុងកំណត់ឡើងវិញ។"
+  },
+  switch: {
+    en: "Accessible spring-animated toggle switch with sizes, labels, and Khmer-safe typography.",
+    km: "ប៊ូតុងបិទ/បើកមានចលនាទន់ភ្លន់ ជាមួយទំហំ ស្លាក និងការពិពណ៌នា។"
+  },
+  badge: {
+    en: "Semantic status badge pills with optional live pulse indicator dot.",
+    km: "ផ្លាកសញ្ញាស្ថានភាពពណ៌ចម្រុះ ជាមួយចំណុចសម្គាល់មានចលនាលោត។"
+  },
+  alert: {
+    en: "Dismissible semantic callout banner for info, success, warning, and error messages.",
+    km: "ផ្ទាំងសារជូនដំណឹងសម្រាប់ព័ត៌មាន ជោគជ័យ ព្រមាន និងកំហុស ដែលអាចបិទបាន។"
+  },
+  "login-template": {
+    en: "Full responsive bilingual Login page template with validation, password toggle, and OAuth buttons.",
+    km: "គំរូទំព័រចូលគណនី (Login) ពេញលេញពីរភាសា ជាមួយការផ្ទៀងផ្ទាត់ និងប៊ូតុងចូលតាមបណ្តាញសង្គម។"
+  },
+  "register-template": {
+    en: "Full responsive bilingual Register template with province selector and live password strength meter.",
+    km: "គំរូទំព័រចុះឈ្មោះ (Register) ពេញលេញពីរភាសា ជាមួយជម្រើសខេត្តក្រុង និងរង្វាស់កម្រិតសុវត្ថិភាពពាក្យសម្ងាត់។"
+  },
+  "dashboard-template": {
+    en: "Full responsive bilingual Admin Dashboard template with sidebar, KPIs, revenue chart, orders table, and modal.",
+    km: "គំរូផ្ទាំងគ្រប់គ្រង (Admin Dashboard) ពេញលេញពីរភាសា ជាមួយ Sidebar កាតស្ថិតិ ក្រាហ្វ និងតារាងការបញ្ជាទិញ។"
   }
 };
 

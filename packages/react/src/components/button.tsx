@@ -112,13 +112,15 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       );
     }
 
-    if (shouldAnimate) {
+    const isDisabled = Boolean(disabled || loading);
+
+    if (shouldAnimate && !isDisabled) {
       const motionProps = springPressProps(true, false);
       return (
         <motion.button
           ref={ref}
           className={classes}
-          disabled={disabled || loading}
+          disabled={isDisabled}
           whileHover={{ scale: 1.015 }}
           {...motionProps}
           {...(props as any)}
@@ -132,7 +134,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         className={classes}
-        disabled={disabled || loading}
+        disabled={isDisabled}
         {...props}
       >
         {buttonContent}

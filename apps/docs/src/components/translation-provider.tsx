@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext } from "react";
+import { useRouter, usePathname } from "next/navigation";
 import en from "../../messages/en.json";
 import km from "../../messages/km.json";
 
@@ -23,6 +24,9 @@ export function TranslationProvider({
   locale: Locale;
   children: React.ReactNode;
 }) {
+  const router = useRouter();
+  const pathname = usePathname();
+
   const t = (key: string) => {
     const keys = key.split(".");
     let current = translations[locale];
@@ -37,10 +41,9 @@ export function TranslationProvider({
   };
 
   const setLocale = (newLocale: Locale) => {
-    const pathname = window.location.pathname;
     const segments = pathname.split("/");
     segments[1] = newLocale;
-    window.location.href = segments.join("/");
+    router.push(segments.join("/") || `/${newLocale}`);
   };
 
   return (

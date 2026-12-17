@@ -14,7 +14,8 @@ import {
   type VisibilityState,
   type PaginationState,
 } from "@tanstack/react-table";
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Settings2, Download, Search } from "lucide-react";
+import * as Popover from "@radix-ui/react-popover";
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Settings2, Download, Search, ArrowUpDown, ArrowUp, ArrowDown, Check } from "lucide-react";
 import { cn } from "../utils/cn";
 import { Button } from "./button";
 import { Input } from "./input";
@@ -186,7 +187,7 @@ export function DataTable<TData, TValue>({
     <div className={cn("w-full space-y-4", className)}>
       {/* Table controls header */}
       <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-        <div className="relative flex-1 max-w-sm">
+        <div className="relative flex-1 w-full sm:max-w-sm">
           <Input
             placeholder={labels.search}
             value={globalFilter}
@@ -197,7 +198,7 @@ export function DataTable<TData, TValue>({
           />
         </div>
 
-        <div className="flex items-center gap-2 self-end sm:self-auto">
+        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2">
           {/* CSV Export */}
           <Button
             variant="outline"
@@ -210,27 +211,63 @@ export function DataTable<TData, TValue>({
             {labels.csvExport}
           </Button>
 
-          {/* Column toggling */}
-          <Select
-            options={table
-              .getAllColumns()
-              .filter((column) => column.getCanHide())
-              .map((column) => ({
-                value: column.id,
-                label: typeof column.columnDef.header === "string" ? (column.columnDef.header as string) : column.id,
-              }))}
-            onChange={(val) => {
-              const column = table.getColumn(val);
-              if (column) {
-                column.toggleVisibility(!column.getIsVisible());
-              }
-            }}
-            placeholder={labels.columns}
-            searchable={false}
-            locale={locale}
-            animated={false}
-            className="w-[140px] text-xs h-9"
-          />
+          {/* Column toggling popover */}
+          <Popover.Root>
+            <Popover.Trigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                leftIcon={<Settings2 className="h-4 w-4" />}
+                className="text-xs h-9"
+                animated={false}
+              >
+                {labels.columns}
+              </Button>
+            </Popover.Trigger>
+            <Popover.Portal>
+              <Popover.Content
+                align="end"
+                sideOffset={6}
+                className="z-50 w-48 rounded-lg border border-border bg-popover p-1.5 text-popover-foreground shadow-lg outline-none"
+              >
+                <div className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  {labels.columns}
+                </div>
+                <div className="space-y-0.5">
+                  {table
+                    .getAllColumns()
+                    .filter((column) => column.getCanHide())
+                    .map((column) => {
+                      const isVisible = column.getIsVisible();
+                      const colLabel =
+                        typeof column.columnDef.header === "string"
+                          ? (column.columnDef.header as string)
+                          : column.id;
+                      return (
+                        <button
+                          key={column.id}
+                          type="button"
+                          onClick={() => column.toggleVisibility(!isVisible)}
+                          className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-xs text-left transition-colors hover:bg-accent hover:text-accent-foreground cursor-pointer"
+                        >
+                          <span className="truncate">{colLabel}</span>
+                          <span
+                            className={cn(
+                              "flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors",
+                              isVisible
+                                ? "border-primary bg-primary text-primary-foreground"
+                                : "border-input bg-background"
+                            )}
+                          >
+                            {isVisible && <Check className="h-3 w-3 stroke-[3px]" />}
+                          </span>
+                        </button>
+                      );
+                    })}
+                </div>
+              </Popover.Content>
+            </Popover.Portal>
+          </Popover.Root>
         </div>
       </div>
 
@@ -238,23 +275,42 @@ export function DataTable<TData, TValue>({
       <div className="rounded-md border border-border bg-card overflow-hidden">
         {/* Desktop Table */}
         <div className="hidden md:block w-full overflow-x-auto">
-          <table className="w-full border-collapse text-left text-sm select-none">
+          <table className="w-full border-collapse text-left text-sm">
             <thead>
               {table.getHeaderGroups().map((headerGroup) => (
                 <tr
                   key={headerGroup.id}
-                  className="border-b border-border bg-muted/50 hover:bg-muted/50 transition-colors"
+                  className="border-b border-border bg-muted/50 transition-colors"
                 >
-                  {headerGroup.headers.map((header) => (
-                    <th
-                      key={header.id}
-                      className="px-4 py-3 font-semibold text-muted-foreground [&:has([role=checkbox])]:pr-0"
-                    >
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(header.column.columnDef.header, header.getContext())}
-                    </th>
-                  ))}
+                  {headerGroup.headers.map((header) => {
+                    const canSort = header.column.getCanSort();
+                    const sortDir = header.column.getIsSorted();
+                    return (
+                      <th
+                        key={header.id}
+                        className="px-4 py-3 font-semibold text-muted-foreground [&:has([role=checkbox])]:pr-0"
+                      >
+                        {header.isPlaceholder ? null : canSort ? (
+                          <button
+                            type="button"
+                            onClick={header.column.getToggleSortingHandler()}
+                            className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+                          >
+                            {flexRender(header.column.columnDef.header, header.getContext())}
+                            {sortDir === "asc" ? (
+                              <ArrowUp className="h-3.5 w-3.5 text-primary" />
+                            ) : sortDir === "desc" ? (
+                              <ArrowDown className="h-3.5 w-3.5 text-primary" />
+                            ) : (
+                              <ArrowUpDown className="h-3.5 w-3.5 opacity-40" />
+                            )}
+                          </button>
+                        ) : (
+                          flexRender(header.column.columnDef.header, header.getContext())
+                        )}
+                      </th>
+                    );
+                  })}
                 </tr>
               ))}
             </thead>
@@ -323,11 +379,11 @@ export function DataTable<TData, TValue>({
                   return (
                     <div key={cell.id} className="flex justify-between items-start gap-4">
                       {headerText && (
-                        <span className="text-xs font-semibold text-muted-foreground select-none">
+                        <span className="text-xs font-semibold text-muted-foreground select-none shrink-0">
                           {headerText}
                         </span>
                       )}
-                      <span className="text-sm text-right">
+                      <span className="text-sm text-right min-w-0 break-words">
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                       </span>
                     </div>
@@ -344,7 +400,9 @@ export function DataTable<TData, TValue>({
         <div className="text-xs text-muted-foreground">
           {labels.showing}{" "}
           <span className="font-semibold text-foreground">
-            {pagination.pageIndex * pagination.pageSize + (data.length > 0 ? 1 : 0)}
+            {table.getFilteredRowModel().rows.length > 0
+              ? pagination.pageIndex * pagination.pageSize + 1
+              : 0}
           </span>{" "}
           {labels.to}{" "}
           <span className="font-semibold text-foreground">
@@ -385,6 +443,7 @@ export function DataTable<TData, TValue>({
               onClick={() => table.setPageIndex(0)}
               disabled={!table.getCanPreviousPage()}
               animated={false}
+              aria-label={locale === "km" ? "ទំព័រដំបូង" : "First page"}
             >
               <ChevronsLeft className="h-4 w-4" />
             </Button>
@@ -395,6 +454,7 @@ export function DataTable<TData, TValue>({
               onClick={() => table.previousPage()}
               disabled={!table.getCanPreviousPage()}
               animated={false}
+              aria-label={locale === "km" ? "ទំព័រមុន" : "Previous page"}
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
@@ -411,6 +471,7 @@ export function DataTable<TData, TValue>({
               onClick={() => table.nextPage()}
               disabled={!table.getCanNextPage()}
               animated={false}
+              aria-label={locale === "km" ? "ទំព័របន្ទាប់" : "Next page"}
             >
               <ChevronRight className="h-4 w-4" />
             </Button>
@@ -421,6 +482,7 @@ export function DataTable<TData, TValue>({
               onClick={() => table.setPageIndex(table.getPageCount() - 1)}
               disabled={!table.getCanNextPage()}
               animated={false}
+              aria-label={locale === "km" ? "ទំព័រចុងក្រោយ" : "Last page"}
             >
               <ChevronsRight className="h-4 w-4" />
             </Button>

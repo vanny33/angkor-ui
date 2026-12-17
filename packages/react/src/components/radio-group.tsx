@@ -96,7 +96,7 @@ const RadioGroup = React.forwardRef<
             {renderOption ? (
               renderOption(opt, isSelected)
             ) : (
-              <div className="grid gap-0.5 leading-none">
+              <div className="grid gap-1 leading-snug">
                 <span className="text-sm font-medium text-foreground">{opt.label}</span>
                 {opt.description && (
                   <span className="text-xs text-muted-foreground">{opt.description}</span>
@@ -123,7 +123,7 @@ const RadioGroup = React.forwardRef<
           {label && (
             <label
               className={cn(
-                "text-sm font-semibold leading-none select-none",
+                "text-sm font-semibold leading-snug select-none",
                 hasError && "text-destructive"
               )}
             >
@@ -150,8 +150,7 @@ const RadioGroup = React.forwardRef<
               hasError ? errorId : hasDesc ? descId : undefined
             }
             className={cn(
-              "grid gap-2.5",
-              orientation === "horizontal" ? "grid-flow-col auto-cols-max" : "grid-cols-1",
+              orientation === "horizontal" ? "flex flex-wrap gap-3" : "grid grid-cols-1 gap-2.5",
               className
             )}
             {...props}
@@ -219,7 +218,7 @@ const RadioGroupItem = React.forwardRef<
         <label
           htmlFor={id}
           className={cn(
-            "text-sm font-medium leading-none cursor-pointer",
+            "text-sm font-medium leading-snug cursor-pointer",
             disabled && "cursor-not-allowed opacity-50"
           )}
         >

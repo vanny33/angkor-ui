@@ -74,12 +74,12 @@ const DialogContent = React.forwardRef<
       sm: "sm:max-w-[384px] max-w-[95vw] rounded-lg",
       md: "sm:max-w-[512px] max-w-[95vw] rounded-lg",
       lg: "sm:max-w-[768px] max-w-[95vw] rounded-lg",
-      full: "max-w-full w-full h-full rounded-none inset-0 translate-x-0 translate-y-0 top-0 left-0",
+      full: "max-w-full w-full h-full rounded-none",
     };
 
     // Mobile bottom sheet styles
     const bottomSheetClasses = mobileBottomSheet
-      ? "max-sm:fixed max-sm:bottom-0 max-sm:left-0 max-sm:right-0 max-sm:top-auto max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-t-xl max-sm:rounded-b-none max-sm:w-full max-sm:max-w-full"
+      ? "max-sm:rounded-t-xl max-sm:rounded-b-none max-sm:w-full max-sm:max-w-full"
       : "";
 
     // Handlers for click outside closing config
@@ -89,23 +89,14 @@ const DialogContent = React.forwardRef<
       }
     };
 
-    // Motion variants
-    const overlayVariants = {
-      initial: { opacity: 0 },
-      animate: { opacity: 1 },
-      exit: { opacity: 0 }
-    };
-
     const contentVariants = {
       initial: mobileBottomSheet
-        ? { opacity: 0, y: "100%" }
-        : { opacity: 0, scale: 0.95, y: "-48%", x: "-50%" },
-      animate: mobileBottomSheet
-        ? { opacity: 1, y: 0 }
-        : { opacity: 1, scale: 1, y: "-50%", x: "-50%" },
+        ? { opacity: 0, y: 40, scale: 0.98 }
+        : { opacity: 0, scale: 0.95, y: 8 },
+      animate: { opacity: 1, scale: 1, y: 0 },
       exit: mobileBottomSheet
-        ? { opacity: 0, y: "100%" }
-        : { opacity: 0, scale: 0.95, y: "-48%", x: "-50%" }
+        ? { opacity: 0, y: 40, scale: 0.98 }
+        : { opacity: 0, scale: 0.95, y: 8 },
     };
 
     // If fullscreen, variants are simple
@@ -120,43 +111,52 @@ const DialogContent = React.forwardRef<
     return (
       <DialogPortal>
         <DialogOverlay animated={animated} />
-        <DialogPrimitive.Content
-          ref={ref}
-          asChild
-          onPointerDownOutside={(e) => {
-            onPointerDownOutside?.(e);
-            handleOutsideClick(e);
-          }}
-          onInteractOutside={(e) => {
-            onInteractOutside?.(e);
-            handleOutsideClick(e);
-          }}
-          {...props}
+        <div
+          className={cn(
+            "fixed inset-0 z-50 flex pointer-events-none",
+            size === "full"
+              ? "items-stretch justify-stretch p-0"
+              : mobileBottomSheet
+                ? "items-end sm:items-center justify-center sm:p-4"
+                : "items-center justify-center p-4"
+          )}
         >
-          <motion.div
-            className={cn(
-              "fixed z-50 grid w-full gap-4 border border-border bg-background p-6 shadow-lg duration-200 outline-none overflow-y-auto max-h-[85vh]",
-              // Default positioning (centered)
-              size !== "full" && "left-[50%] top-[50%] -translate-x-[50%] -translate-y-[50%]",
-              sizeClasses[size],
-              bottomSheetClasses,
-              size === "full" && "max-h-full",
-              className
-            )}
-            initial={shouldAnimate ? currentVariants.initial : false}
-            animate={shouldAnimate ? currentVariants.animate : {}}
-            exit={shouldAnimate ? currentVariants.exit : {}}
-            transition={{ type: "spring", damping: 25, stiffness: 350 }}
+          <DialogPrimitive.Content
+            ref={ref}
+            asChild
+            onPointerDownOutside={(e) => {
+              onPointerDownOutside?.(e);
+              handleOutsideClick(e);
+            }}
+            onInteractOutside={(e) => {
+              onInteractOutside?.(e);
+              handleOutsideClick(e);
+            }}
+            {...props}
           >
-            {children}
-            {showCloseButton && (
-              <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none cursor-pointer">
-                <X className="h-4 w-4" />
-                <span className="sr-only">Close</span>
-              </DialogPrimitive.Close>
-            )}
-          </motion.div>
-        </DialogPrimitive.Content>
+            <motion.div
+              className={cn(
+                "pointer-events-auto relative z-50 grid w-full gap-4 border border-border bg-background p-6 shadow-xl outline-none overflow-y-auto max-h-[85vh]",
+                sizeClasses[size],
+                bottomSheetClasses,
+                size === "full" && "max-h-full",
+                className
+              )}
+              initial={shouldAnimate ? currentVariants.initial : false}
+              animate={shouldAnimate ? currentVariants.animate : {}}
+              exit={shouldAnimate ? currentVariants.exit : {}}
+              transition={{ type: "spring", damping: 28, stiffness: 360 }}
+            >
+              {children}
+              {showCloseButton && (
+                <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm p-1 opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none cursor-pointer">
+                  <X className="h-4 w-4" />
+                  <span className="sr-only">Close</span>
+                </DialogPrimitive.Close>
+              )}
+            </motion.div>
+          </DialogPrimitive.Content>
+        </div>
       </DialogPortal>
     );
   }
@@ -169,7 +169,7 @@ const DialogHeader = ({
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "flex flex-col space-y-1.5 text-center sm:text-left select-none",
+      "flex flex-col space-y-1.5 text-center sm:text-left",
       className
     )}
     {...props}
@@ -183,7 +183,7 @@ const DialogFooter = ({
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2",
+      "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-2",
       className
     )}
     {...props}
@@ -198,7 +198,7 @@ const DialogTitle = React.forwardRef<
   <DialogPrimitive.Title
     ref={ref}
     className={cn(
-      "text-lg font-semibold leading-none tracking-tight",
+      "text-lg font-semibold leading-snug tracking-tight",
       className
     )}
     {...props}

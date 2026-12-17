@@ -7,6 +7,7 @@ import { cn } from "../utils/cn";
 
 // Context to share variant, orientation and persistent option
 interface TabsContextProps {
+  tabsId: string;
   variant?: "underline" | "pill" | "outline";
   orientation?: "horizontal" | "vertical";
   persistent?: boolean;
@@ -47,6 +48,7 @@ const Tabs = React.forwardRef<React.ElementRef<typeof TabsPrimitive.Root>, TabsP
     },
     ref
   ) => {
+    const tabsId = React.useId();
     const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue || "");
     const isControlled = value !== undefined;
     const activeValue = isControlled ? value : uncontrolledValue;
@@ -77,6 +79,7 @@ const Tabs = React.forwardRef<React.ElementRef<typeof TabsPrimitive.Root>, TabsP
     return (
       <TabsContext.Provider
         value={{
+          tabsId,
           variant,
           orientation,
           persistent,
@@ -91,8 +94,8 @@ const Tabs = React.forwardRef<React.ElementRef<typeof TabsPrimitive.Root>, TabsP
           onValueChange={handleValueChange}
           orientation={orientation}
           className={cn(
-            "flex gap-4",
-            orientation === "vertical" ? "flex-row" : "flex-col",
+            "flex gap-4 w-full min-w-0",
+            orientation === "vertical" ? "flex-col sm:flex-row" : "flex-col",
             className
           )}
           {...props}
@@ -140,7 +143,7 @@ const TabsTrigger = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Trigger>,
   TabsTriggerProps
 >(({ className, children, value, icon, counter, disabled, ...props }, ref) => {
-  const { variant, orientation, activeValue, animated } = useTabsContext();
+  const { tabsId, variant, orientation, activeValue, animated } = useTabsContext();
   const isActive = activeValue === value;
   const prefersReduced = useReducedMotion();
   const shouldAnimate = animated && !prefersReduced;
@@ -165,22 +168,35 @@ const TabsTrigger = React.forwardRef<
       )}
       {...props}
     >
-      {/* Sliding Active Background/Underline Indicator using Motion */}
-      {isActive && shouldAnimate && (
-        <motion.div
-          layoutId={`active-indicator-${variant}`}
-          className={cn(
-            "absolute z-0",
-            variant === "underline" &&
-              (orientation === "horizontal"
-                ? "bottom-0 left-0 right-0 h-[2px] bg-primary"
-                : "right-0 top-0 bottom-0 w-[2px] bg-primary"),
-            variant === "pill" && "inset-0 bg-background rounded-md shadow-sm",
-            variant === "outline" && "inset-0 bg-muted rounded-md"
-          )}
-          transition={{ type: "spring", stiffness: 380, damping: 30 }}
-        />
-      )}
+      {/* Sliding Active Background/Underline Indicator */}
+      {isActive &&
+        (shouldAnimate ? (
+          <motion.div
+            layoutId={`active-indicator-${tabsId}-${variant}`}
+            className={cn(
+              "absolute z-0",
+              variant === "underline" &&
+                (orientation === "horizontal"
+                  ? "bottom-0 left-0 right-0 h-[2px] bg-primary"
+                  : "right-0 top-0 bottom-0 w-[2px] bg-primary"),
+              variant === "pill" && "inset-0 bg-background rounded-md shadow-sm",
+              variant === "outline" && "inset-0 bg-muted rounded-md"
+            )}
+            transition={{ type: "spring", stiffness: 380, damping: 30 }}
+          />
+        ) : (
+          <div
+            className={cn(
+              "absolute z-0",
+              variant === "underline" &&
+                (orientation === "horizontal"
+                  ? "bottom-0 left-0 right-0 h-[2px] bg-primary"
+                  : "right-0 top-0 bottom-0 w-[2px] bg-primary"),
+              variant === "pill" && "inset-0 bg-background rounded-md shadow-sm",
+              variant === "outline" && "inset-0 bg-muted rounded-md"
+            )}
+          />
+        ))}
 
       {/* Content wrapper to stay on top of the indicator */}
       <span className="relative z-10 flex items-center gap-1.5">
@@ -216,7 +232,7 @@ const TabsContent = React.forwardRef<
         ref={ref as any}
         style={{ display: isActive ? "block" : "none" }}
         className={cn(
-          "mt-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+          "mt-2 min-w-0 flex-1 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
           className
         )}
       >

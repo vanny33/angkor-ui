@@ -19,7 +19,10 @@ import {
   DialogClose,
   toast,
   DataTable,
-  KhmerDatePicker
+  KhmerDatePicker,
+  Switch,
+  Badge,
+  Alert
 } from "@angkor-ui/react";
 import { Sparkles, Mail, Send, Trash, ShieldCheck } from "lucide-react";
 
@@ -381,11 +384,13 @@ export default function Demo() {
           }, 2000);
         });
 
-        toast.promise(dummyPromise, {
-          loading: locale === "km" ? "កំពុងរក្សាទុកទិន្នន័យ..." : "Saving database record...",
-          success: locale === "km" ? "រក្សាទុកជោគជ័យ! 🇰🇭" : "Record saved successfully!",
-          error: locale === "km" ? "កំហុសក្នុងការរក្សាទុក" : "Failed to save database record."
-        });
+        toast
+          .promise(dummyPromise, {
+            loading: locale === "km" ? "កំពុងរក្សាទុកទិន្នន័យ..." : "Saving database record...",
+            success: locale === "km" ? "រក្សាទុកជោគជ័យ! 🇰🇭" : "Record saved successfully!",
+            error: locale === "km" ? "កំហុសក្នុងការរក្សាទុក" : "Failed to save database record."
+          })
+          .catch(() => {});
       };
 
       return (
@@ -508,17 +513,52 @@ export default function Demo() {
         "អនុញ្ញាតឱ្យផ្ដោតដោយផ្ទាល់ និងរុករកដោយក្តារចុចនៅក្នុងក្រឡាថ្ងៃនីមួយៗ។"
       ]
     },
-    renderPreview: (locale) => {
+    renderPreview: () => {
       const [singleDate, setSingleDate] = React.useState<Date | undefined>(new Date());
+      const [pickerLocale, setPickerLocale] = React.useState<"km" | "en">("km");
+      const [khmerNums, setKhmerNums] = React.useState(true);
       return (
         <div className="max-w-sm w-full mx-auto p-4 space-y-4">
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-card/80 px-3 py-2">
+            <div className="inline-flex rounded-md border border-border bg-background p-0.5">
+              <button
+                type="button"
+                onClick={() => setPickerLocale("km")}
+                className={`rounded px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors ${
+                  pickerLocale === "km"
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                ខ្មែរ (km)
+              </button>
+              <button
+                type="button"
+                onClick={() => setPickerLocale("en")}
+                className={`rounded px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors ${
+                  pickerLocale === "en"
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                English (en)
+              </button>
+            </div>
+            <Switch
+              size="sm"
+              checked={khmerNums}
+              onCheckedChange={setKhmerNums}
+              label="០-៩"
+            />
+          </div>
+
           <KhmerDatePicker
-            label={locale === "km" ? "ថ្ងៃតែមួយ / Single Date" : "Single Date Picker"}
+            label={pickerLocale === "km" ? "ជ្រើសរើសកាលបរិច្ឆេទ (Khmer Date Picker)" : "Single Date Picker"}
             mode="single"
             value={singleDate}
             onChange={setSingleDate}
-            locale={locale}
-            useKhmerNumerals={locale === "km"}
+            locale={pickerLocale}
+            useKhmerNumerals={khmerNums}
           />
         </div>
       );
@@ -731,5 +771,177 @@ export default function Demo() {
         </div>
       );
     }
+  },
+
+  switch: {
+    name: "Switch",
+    desc: {
+      en: "Accessible spring-animated toggle switch with sizes, bilingual labels, descriptions, and reduced-motion fallback.",
+      km: "ប៊ូតុងបិទ/បើកមានចលនាទន់ភ្លន់ ជាមួយជម្រើសទំហំ ស្លាក ការពិពណ៌នា និងគាំទ្រការកាត់បន្ថយចលនា។"
+    },
+    installCmd: "npx angkor-ui@latest add switch",
+    codeExample: `import { Switch } from "@/components/ui/switch";
+
+export default function Demo() {
+  return (
+    <Switch
+      defaultChecked
+      label="Enable Khmer Numerals"
+      description="Automatically format dates using ០-៩ numerals."
+    />
+  );
+}`,
+    props: [
+      { name: "checked", type: "boolean", default: "undefined", desc: { en: "Controlled checked state of the switch.", km: "ស្ថានភាពបើក/បិទដែលគ្រប់គ្រងដោយ state។" } },
+      { name: "defaultChecked", type: "boolean", default: "false", desc: { en: "Initial checked state when uncontrolled.", km: "ស្ថានភាពបើក/បិទដំបូង។" } },
+      { name: "onCheckedChange", type: "(checked: boolean) => void", default: "undefined", desc: { en: "Callback triggered when toggled.", km: "អនុគមន៍ដំណើរការពេលប្តូរស្ថានភាព។" } },
+      { name: "size", type: "'sm' | 'md'", default: "'md'", desc: { en: "Track and thumb dimensions.", km: "ទំហំរបស់ប៊ូតុងបិទ/បើក។" } },
+      { name: "label / description", type: "string", default: "undefined", desc: { en: "Optional accessible label and helper description.", km: "ស្លាកនិងការពិពណ៌នាជំនួយ។" } }
+    ],
+    customStyleCode: `<Switch defaultChecked className="data-[state=checked]:bg-amber-500" label="Angkor Gold Toggle" />`,
+    a11yNotes: {
+      en: [
+        "Uses semantic role='switch' and aria-checked for screen readers.",
+        "Links description automatically via aria-describedby."
+      ],
+      km: [
+        "ប្រើប្រាស់ role='switch' និង aria-checked តាមស្តង់ដារកម្មវិធីអានអេក្រង់។",
+        "ភ្ជាប់ការពិពណ៌នាដោយស្វ័យប្រវត្តិតាមរយៈ aria-describedby។"
+      ]
+    },
+    renderPreview: (locale) => (
+      <div className="flex flex-col gap-5 max-w-sm w-full p-2">
+        <Switch
+          defaultChecked
+          label={locale === "km" ? "បើកការជូនដំណឹងតាមអ៊ីមែល" : "Email Notifications"}
+          description={locale === "km" ? "ទទួលបានសារដំណឹងភ្លាមៗពេលមានការកក់ថ្មី។" : "Receive instant alerts for new bookings."}
+        />
+        <Switch
+          size="sm"
+          label={locale === "km" ? "របៀបបង្រួម (Compact Mode)" : "Compact Density (Small)"}
+          description={locale === "km" ? "កាត់បន្ថយគម្លាតក្នុងតារាងទិន្នន័យ។" : "Reduce spacing in tables and lists."}
+        />
+      </div>
+    ),
+    renderCustomStyle: () => (
+      <Switch
+        defaultChecked
+        className="data-[state=checked]:bg-amber-500"
+        label="Angkor Gold Switch"
+      />
+    )
+  },
+
+  badge: {
+    name: "Badge",
+    desc: {
+      en: "Semantic status and category badge pills with 7 variants and optional live pulsing indicator dots.",
+      km: "ផ្លាកសញ្ញាស្ថានភាពពណ៌ចម្រុះ ៧ បែប ជាមួយចំណុចសម្គាល់មានចលនាលោតសម្រាប់ស្ថានភាពផ្ទាល់។"
+    },
+    installCmd: "npx angkor-ui@latest add badge",
+    codeExample: `import { Badge } from "@/components/ui/badge";
+
+export default function Demo() {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Badge variant="success" dot pulse>Live</Badge>
+      <Badge variant="warning" dot>Pending</Badge>
+      <Badge variant="info">v1.0.0</Badge>
+    </div>
+  );
+}`,
+    props: [
+      { name: "variant", type: "'default' | 'secondary' | 'outline' | 'success' | 'warning' | 'destructive' | 'info'", default: "'default'", desc: { en: "Semantic color styling of the badge.", km: "រចនាប័ទ្មពណ៌តាមអត្ថន័យរបស់ផ្លាក។" } },
+      { name: "dot", type: "boolean", default: "false", desc: { en: "Renders a leading status indicator dot.", km: "បង្ហាញចំណុចសម្គាល់ស្ថានភាពនៅខាងមុខ។" } },
+      { name: "pulse", type: "boolean", default: "false", desc: { en: "Adds a live ping animation to the dot.", km: "បន្ថែមចលនាលោតលើចំណុចសម្គាល់។" } }
+    ],
+    customStyleCode: `<Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0 px-3 py-1">Angkor Pro</Badge>`,
+    a11yNotes: {
+      en: [
+        "Decorative indicator dots are marked aria-hidden='true' so screen readers read only the status text.",
+        "Maintains strong foreground/background contrast in both light and dark modes."
+      ],
+      km: [
+        "ចំណុចសម្គាល់លម្អត្រូវបានកំណត់ aria-hidden='true' ដើម្បីឱ្យកម្មវិធីអានអេក្រង់អានតែអត្ថបទស្ថានភាព។",
+        "រក្សាកម្រិតពន្លឺច្បាស់ល្អទាំងក្នុងមុខងារភ្លឺ និងមុខងារងងឹត។"
+      ]
+    },
+    renderPreview: (locale) => (
+      <div className="flex flex-wrap items-center justify-center gap-2.5 p-2">
+        <Badge variant="default">{locale === "km" ? "ចម្បង" : "Default"}</Badge>
+        <Badge variant="secondary">{locale === "km" ? "បន្ទាប់បន្សំ" : "Secondary"}</Badge>
+        <Badge variant="outline">{locale === "km" ? "ស៊ុម" : "Outline"}</Badge>
+        <Badge variant="success" dot pulse>{locale === "km" ? "កំពុងដំណើរការ" : "Live Active"}</Badge>
+        <Badge variant="warning" dot>{locale === "km" ? "កំពុងរង់ចាំ" : "Pending"}</Badge>
+        <Badge variant="info" dot>{locale === "km" ? "ព័ត៌មាន" : "Info"}</Badge>
+        <Badge variant="destructive" dot>{locale === "km" ? "បានលុបចោល" : "Cancelled"}</Badge>
+      </div>
+    ),
+    renderCustomStyle: () => (
+      <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0 px-3.5 py-1 shadow-sm">
+        Angkor Pro
+      </Badge>
+    )
+  },
+
+  alert: {
+    name: "Alert",
+    desc: {
+      en: "Semantic callout banner for info, success, warning, and error notices with optional dismissible behavior.",
+      km: "ផ្ទាំងសារជូនដំណឹងសម្រាប់ព័ត៌មាន ជោគជ័យ ព្រមាន និងកំហុស ជាមួយរូបតំណាងស្វ័យប្រវត្តិ និងប៊ូតុងបិទ។"
+    },
+    installCmd: "npx angkor-ui@latest add alert",
+    codeExample: `import { Alert } from "@/components/ui/alert";
+
+export default function Demo() {
+  return (
+    <Alert
+      variant="success"
+      title="Deployment Complete"
+      description="Your Khmer/English site is now live."
+      dismissible
+    />
+  );
+}`,
+    props: [
+      { name: "variant", type: "'default' | 'info' | 'success' | 'warning' | 'destructive'", default: "'default'", desc: { en: "Color tone and default semantic icon.", km: "ពណ៌និងរូបតំណាងតាមប្រភេទដំណឹង។" } },
+      { name: "title", type: "string", default: "undefined", desc: { en: "Bold heading of the alert callout.", km: "ចំណងជើងរបស់ផ្ទាំងជូនដំណឹង។" } },
+      { name: "description", type: "string", default: "undefined", desc: { en: "Supporting explanation message.", km: "ខ្លឹមសារពន្យល់លម្អិត។" } },
+      { name: "dismissible", type: "boolean", default: "false", desc: { en: "Shows a close button to dismiss the alert.", km: "បង្ហាញប៊ូតុងបិទផ្ទាំងជូនដំណឹង។" } }
+    ],
+    customStyleCode: `<Alert variant="info" className="border-l-4 border-l-primary rounded-l-none" title="Tip" description="Customize any border or accent class." />`,
+    a11yNotes: {
+      en: [
+        "Automatically uses role='alert' for warning/destructive variants and role='status' for info/success.",
+        "Dismiss button includes an accessible aria-label and keyboard focus ring."
+      ],
+      km: [
+        "ប្រើ role='alert' ដោយស្វ័យប្រវត្តិសម្រាប់ការព្រមាន/កំហុស និង role='status' សម្រាប់ព័ត៌មាន/ជោគជ័យ។",
+        "ប៊ូតុងបិទមាន aria-label និងស៊ុម focus សម្រាប់ក្តារចុច។"
+      ]
+    },
+    renderPreview: (locale) => (
+      <div className="flex flex-col gap-3 max-w-md w-full">
+        <Alert
+          variant="info"
+          title={locale === "km" ? "គន្លឹះពុម្ពអក្សរខ្មែរ" : "Khmer Typography Ready"}
+          description={locale === "km" ? "កម្ពស់បន្ទាត់ត្រូវបានកែសម្រួលដើម្បីកុំឱ្យដាច់ស្រៈ និងជើងអក្សរ។" : "Line heights are tuned to prevent Khmer vowel and subscript clipping."}
+          dismissible
+        />
+        <Alert
+          variant="success"
+          title={locale === "km" ? "រក្សាទុកជោគជ័យ" : "Changes Saved"}
+          description={locale === "km" ? "ការកំណត់គម្រោងរបស់អ្នកត្រូវបានធ្វើបច្ចុប្បន្នភាព។" : "Your workspace configuration has been updated."}
+        />
+      </div>
+    ),
+    renderCustomStyle: () => (
+      <Alert
+        variant="info"
+        className="max-w-md border-l-4 border-l-primary rounded-l-none"
+        title="Custom Accent Callout"
+        description="Easily style with left accent borders and Tailwind utilities."
+      />
+    )
   }
 };

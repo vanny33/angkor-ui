@@ -11,6 +11,12 @@ import { Select } from "../select";
 import { Dialog, DialogTrigger, DialogContent, DialogTitle } from "../dialog";
 import { KhmerDatePicker, toKhmerNumerals } from "../date-picker";
 import { DataTable } from "../data-table";
+import { Switch } from "../switch";
+import { Badge } from "../badge";
+import { Alert } from "../alert";
+import { LoginTemplate } from "../login-template";
+import { RegisterTemplate } from "../register-template";
+import { DashboardTemplate } from "../dashboard-template";
 
 // Mock ResizeObserver which is needed by Radix/Popover/Dialog
 global.ResizeObserver = class ResizeObserver {
@@ -170,7 +176,7 @@ describe("Select Component", () => {
       />
     );
 
-    const trigger = screen.getByRole("button");
+    const trigger = screen.getByRole("combobox");
     fireEvent.click(trigger);
 
     expect(screen.getByText("Apple")).toBeDefined();
@@ -233,5 +239,54 @@ describe("Data Table", () => {
     expect(screen.getAllByText("Name").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Angkor Wat").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Bayon Temple").length).toBeGreaterThan(0);
+  });
+});
+
+describe("Switch Component", () => {
+  it("toggles checked state and calls onCheckedChange", () => {
+    const handleChange = vi.fn();
+    render(<Switch label="Notifications" onCheckedChange={handleChange} />);
+    const sw = screen.getByRole("switch");
+    expect(sw.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(sw);
+    expect(sw.getAttribute("aria-checked")).toBe("true");
+    expect(handleChange).toHaveBeenCalledWith(true);
+  });
+});
+
+describe("Badge Component", () => {
+  it("renders status text and variant", () => {
+    render(<Badge variant="success" dot>Active</Badge>);
+    expect(screen.getByText("Active")).toBeDefined();
+  });
+});
+
+describe("Alert Component", () => {
+  it("renders title/description and dismisses cleanly", () => {
+    render(<Alert variant="warning" title="Heads up" description="Check details" dismissible />);
+    expect(screen.getByText("Heads up")).toBeDefined();
+    expect(screen.getByText("Check details")).toBeDefined();
+    fireEvent.click(screen.getByLabelText("Dismiss alert"));
+    expect(screen.queryByText("Heads up")).toBeNull();
+  });
+});
+
+describe("Installable Templates", () => {
+  it("renders LoginTemplate in English and validates empty submit", () => {
+    render(<LoginTemplate locale="en" />);
+    expect(screen.getByText("Sign in to your account")).toBeDefined();
+    expect(screen.getByPlaceholderText("nyny168@angkor.dev")).toBeDefined();
+  });
+
+  it("renders RegisterTemplate with province selector and password fields", () => {
+    render(<RegisterTemplate locale="en" />);
+    expect(screen.getByText("Create your account")).toBeDefined();
+    expect(screen.getByPlaceholderText("nyny168")).toBeDefined();
+  });
+
+  it("renders DashboardTemplate with KPIs and orders table", () => {
+    render(<DashboardTemplate locale="en" />);
+    expect(screen.getByText("Total Revenue")).toBeDefined();
+    expect(screen.getByText("Recent Orders")).toBeDefined();
   });
 });
