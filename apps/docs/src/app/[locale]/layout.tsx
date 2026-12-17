@@ -127,27 +127,36 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
     })();
   `;
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: "Angkor UI",
-    applicationCategory: "DeveloperApplication",
-    operatingSystem: "Web",
-    url: BASE_URL,
-    description:
-      "Open-source bilingual Khmer and English React component library built on Radix UI, Tailwind CSS, and Motion.",
-    license: "https://opensource.org/licenses/MIT",
-    author: {
-      "@type": "Person",
-      name: "Vanna Vanny",
-      url: "https://github.com/vanny33",
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: "Angkor UI",
+      alternateName: ["Angkor UI Docs", "angkor-ui.toolskh.com"],
+      url: BASE_URL,
     },
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "USD",
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      name: "Angkor UI",
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "Web",
+      url: BASE_URL,
+      description:
+        "Open-source bilingual Khmer and English React component library built on Radix UI, Tailwind CSS, and Motion.",
+      license: "https://opensource.org/licenses/MIT",
+      author: {
+        "@type": "Person",
+        name: "Vanna Vanny",
+        url: "https://github.com/vanny33",
+      },
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "USD",
+      },
     },
-  };
+  ];
 
   return (
     <html lang={activeLocale} className="h-full" suppressHydrationWarning>
