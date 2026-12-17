@@ -19,6 +19,17 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: "/:path*",
+        has: [
+          {
+            type: "host",
+            value: "angkor-ui-docs.vercel.app",
+          },
+        ],
+        destination: "https://angkor-ui.toolskh.com/:path*",
+        permanent: true,
+      },
+      {
         source: "/",
         destination: "/km",
         permanent: true,
