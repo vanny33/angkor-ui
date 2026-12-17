@@ -173,7 +173,7 @@ export function Header() {
           </Button>
 
           <a
-            href="https://github.com"
+            href="https://github.com/vanny33/angkor-ui"
             target="_blank"
             rel="noopener noreferrer"
             className="p-2 text-muted-foreground hover:text-foreground"
